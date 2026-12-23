@@ -1,0 +1,931 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>かわいいToDoリスト</title>
+
+    <!-- CSS：ページのデザイン -->
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px 15px;
+            font-family: "Meiryo", "Yu Gothic", sans-serif;
+            font-weight: 700;
+            color: #333;
+            background: linear-gradient(
+                135deg,
+                #ffadad,
+                #ffd6a5,
+                #fdffb6,
+                #caffbf,
+                #9bf6ff,
+                #a0c4ff,
+                #bdb2ff,
+                #ffc6ff
+            );
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #555;
+        }
+
+        h1 {
+            font-size: 28px;
+        }
+
+        h2 {
+            font-size: 21px;
+            margin-top: 30px;
+        }
+
+        input, button {
+            font-family: inherit;
+            font-weight: 700;
+        }
+
+        input {
+            padding: 11px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            min-width: 0;
+        }
+
+        input:focus, button:focus {
+            outline: 3px solid #7b9cff;
+            outline-offset: 2px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            background: #f5f5f5;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #e5e5e5;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .input-area input {
+            flex: 1;
+            width: 100%;
+        }
+
+        .date-area {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .date-area input {
+            flex: 1;
+            width: 100%;
+        }
+
+        #todoList {
+            padding: 0;
+            list-style: none;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 5px;
+            border-bottom: 1px solid #ddd;
+            animation: appear 0.3s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .todo-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .todo-text {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .completed .todo-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .todo-date {
+            font-size: 12px;
+            color: #777;
+            white-space: nowrap;
+        }
+
+        .delete-button {
+            padding: 7px 10px;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        #count {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+
+        #emptyMessage {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            padding: 15px 0;
+        }
+
+        /* カレンダー */
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        #calendarTitle {
+            font-size: 17px;
+            margin: 0;
+        }
+
+        .calendar-header button {
+            padding: 7px 12px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+        }
+
+        .weekday {
+            padding: 8px 0;
+            font-size: 12px;
+            color: #777;
+        }
+
+        .calendar-day {
+            min-height: 42px;
+            padding: 7px 2px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: #f7f7f7;
+            font-size: 13px;
+        }
+
+        .calendar-day.today {
+            border: 2px solid #8b9cff;
+        }
+
+        .calendar-day.selected {
+            background: #dcd5ff;
+            border: 2px solid #8b79df;
+        }
+
+        .calendar-day.has-todo::after {
+            content: "●";
+            display: block;
+            color: #9b7be8;
+            font-size: 8px;
+            margin-top: 2px;
+        }
+
+        .calendar-day.empty {
+            visibility: hidden;
+        }
+
+        #showAllButton {
+            display: block;
+            margin: 12px auto;
+        }
+
+        /* 数字当てゲーム */
+        .game-area {
+            margin-top: 30px;
+            padding: 15px;
+            border-radius: 15px;
+            background: #f5f0ff;
+            text-align: center;
+        }
+
+        .game-area p {
+            font-size: 14px;
+        }
+
+        .game-input {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        #gameMessage {
+            min-height: 25px;
+            color: #7358b5;
+        }
+
+        /* 提出完了のメッセージ */
+        #celebration {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            padding: 16px 25px;
+            border-radius: 15px;
+            background: white;
+            color: #8056c7;
+            font-size: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            animation: celebrationPop 0.5s ease;
+        }
+
+        #celebration.show {
+            display: block;
+        }
+
+        @keyframes celebrationPop {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -20px) scale(0.7);
+            }
+            70% {
+                transform: translate(-50%, 5px) scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(1);
+            }
+        }
+
+        /* 紙吹雪 */
+        .confetti {
+            position: fixed;
+            top: -15px;
+            z-index: 1999;
+            width: 10px;
+            height: 16px;
+            pointer-events: none;
+            animation: confettiFall 2s ease-in forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ページ最上部に戻るボタン */
+        #topButton {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 1000;
+            background: white;
+            color: #333;
+            border: 2px solid #888;
+            border-radius: 25px;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 800;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        #topButton:hover {
+            background: #e0e0e0;
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 15px;
+            }
+
+            .todo-date {
+                font-size: 10px;
+            }
+
+            #topButton {
+                right: 10px;
+                bottom: 10px;
+                padding: 10px 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>🌈 ToDoリスト 🌈</h1>
+
+        <!-- ToDo入力 -->
+        <div class="input-area">
+            <input
+                type="text"
+                id="todoInput"
+                placeholder="やることを入力"
+                aria-label="やることを入力"
+            >
+            <button type="button" id="addButton">追加</button>
+        </div>
+
+        <!-- 日付と時間の指定 -->
+        <div class="date-area">
+            <input
+                type="date"
+                id="todoDate"
+                aria-label="予定の日付"
+            >
+            <input
+                type="time"
+                id="todoTime"
+                aria-label="予定の時間"
+            >
+        </div>
+
+        <p id="count"></p>
+
+        <ul id="todoList"></ul>
+
+        <p id="emptyMessage">
+            まだやることがありません。上の欄に入力して追加しましょう。
+        </p>
+
+        <!-- カレンダー -->
+        <h2>📅 カレンダー</h2>
+
+        <div class="calendar-header">
+            <button type="button" id="prevMonth">◀</button>
+            <p id="calendarTitle"></p>
+            <button type="button" id="nextMonth">▶</button>
+        </div>
+
+        <div class="calendar-grid" id="calendarDays"></div>
+
+        <button type="button" id="showAllButton">
+            すべてのToDoを表示
+        </button>
+
+        <!-- 数字当てゲーム -->
+        <div class="game-area">
+            <h2>🎮 数字当てゲーム</h2>
+            <p>1から100までの数字を当ててみよう！</p>
+
+            <input
+                type="number"
+                id="guessInput"
+                class="game-input"
+                min="1"
+                max="100"
+                placeholder="数字を入力"
+                aria-label="予想する数字"
+            >
+
+            <button type="button" id="guessButton">答える</button>
+            <button type="button" id="restartButton">もう一度遊ぶ</button>
+
+            <p id="gameMessage">数字を入力して挑戦してね！</p>
+            <p id="attemptCount">挑戦回数：0回</p>
+        </div>
+    </div>
+
+    <!-- 提出完了メッセージ -->
+    <div id="celebration" role="status" aria-live="polite">
+        🎉 提出完了！よく頑張りました！ 🎉
+    </div>
+
+    <!-- ページ最上部に戻るボタン -->
+    <button
+        type="button"
+        id="topButton"
+        aria-label="ページの最上部に戻る"
+    >
+        ▲ トップへ戻る
+    </button>
+
+    <!-- JavaScript：アプリの動き -->
+    <script>
+        // HTMLの要素を取得
+        const todoInput = document.getElementById("todoInput");
+        const todoDate = document.getElementById("todoDate");
+        const todoTime = document.getElementById("todoTime");
+        const addButton = document.getElementById("addButton");
+        const todoList = document.getElementById("todoList");
+        const count = document.getElementById("count");
+        const emptyMessage = document.getElementById("emptyMessage");
+
+        const calendarTitle = document.getElementById("calendarTitle");
+        const calendarDays = document.getElementById("calendarDays");
+
+        const celebration = document.getElementById("celebration");
+
+        // ToDoデータ
+        let todos = [];
+
+        // カレンダーの表示年月
+        let currentDate = new Date();
+
+        // 選択中の日付
+        let selectedDate = null;
+
+        // メッセージを消すためのタイマー
+        let celebrationTimer = null;
+
+        // 保存したToDoを読み込む
+        try {
+            const savedTodos = localStorage.getItem("myTodos");
+
+            if (savedTodos) {
+                todos = JSON.parse(savedTodos);
+
+                if (!Array.isArray(todos)) {
+                    todos = [];
+                }
+
+                todos = todos.map(todo => ({
+                    id: todo.id || Date.now() + Math.random(),
+                    text: String(todo.text || ""),
+                    completed: Boolean(todo.completed),
+                    date: todo.date || "",
+                    time: todo.time || ""
+                }));
+            }
+        } catch (error) {
+            todos = [];
+        }
+
+        // ToDoを保存する
+        function saveTodos() {
+            try {
+                localStorage.setItem("myTodos", JSON.stringify(todos));
+            } catch (error) {
+                console.log("保存できませんでした。");
+            }
+        }
+
+        // ToDoを追加する
+        function addTodo() {
+            const text = todoInput.value.trim();
+
+            if (text === "") {
+                alert("やることを入力してください。");
+                todoInput.focus();
+                return;
+            }
+
+            const newTodo = {
+                id: Date.now() + Math.random(),
+                text: text,
+                completed: false,
+                date: todoDate.value,
+                time: todoTime.value
+            };
+
+            todos.push(newTodo);
+
+            saveTodos();
+
+            todoInput.value = "";
+            todoDate.value = "";
+            todoTime.value = "";
+
+            selectedDate = null;
+
+            displayTodos();
+            displayCalendar();
+
+            todoInput.focus();
+        }
+
+        // 追加ボタンをクリックしたとき
+        addButton.addEventListener("click", addTodo);
+
+        // Enterキーでも追加できるようにする
+        todoInput.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                addTodo();
+            }
+        });
+
+        // ToDo一覧を表示する
+        function displayTodos() {
+            todoList.innerHTML = "";
+
+            let displayedTodos = todos;
+
+            if (selectedDate !== null) {
+                displayedTodos = todos.filter(todo => {
+                    return todo.date === selectedDate;
+                });
+            }
+
+            displayedTodos.forEach(todo => {
+                const li = document.createElement("li");
+                li.className = "todo-item";
+
+                if (todo.completed) {
+                    li.classList.add("completed");
+                }
+
+                // 完了チェックボックス
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = todo.completed;
+                checkbox.setAttribute("aria-label", todo.text + "を完了にする");
+
+                checkbox.addEventListener("change", function() {
+                    todo.completed = checkbox.checked;
+
+                    saveTodos();
+                    displayTodos();
+                    displayCalendar();
+
+                    // 完了したときだけ演出を表示
+                    if (todo.completed) {
+                        showCelebration();
+                    }
+                });
+
+                // ToDoの文章
+                const span = document.createElement("span");
+                span.className = "todo-text";
+                span.textContent = todo.text;
+
+                // 日付と時間
+                const dateLabel = document.createElement("span");
+                dateLabel.className = "todo-date";
+
+                if (todo.date) {
+                    dateLabel.textContent = todo.date;
+
+                    if (todo.time) {
+                        dateLabel.textContent += " " + todo.time;
+                    }
+                }
+
+                // 削除ボタン
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.className = "delete-button";
+                deleteButton.textContent = "削除";
+
+                deleteButton.addEventListener("click", function() {
+                    todos = todos.filter(item => item.id !== todo.id);
+
+                    saveTodos();
+                    displayTodos();
+                    displayCalendar();
+                });
+
+                li.appendChild(checkbox);
+                li.appendChild(span);
+                li.appendChild(dateLabel);
+                li.appendChild(deleteButton);
+
+                todoList.appendChild(li);
+            });
+
+            // 件数を表示
+            const remaining = displayedTodos.filter(todo => {
+                return !todo.completed;
+            }).length;
+
+            if (displayedTodos.length > 0) {
+                count.textContent =
+                    "残り " + remaining + " 件（全部で " +
+                    displayedTodos.length + " 件）";
+                emptyMessage.style.display = "none";
+            } else {
+                count.textContent = "";
+
+                if (selectedDate !== null) {
+                    emptyMessage.textContent =
+                        "この日に登録されたToDoはありません。";
+                } else {
+                    emptyMessage.textContent =
+                        "まだやることがありません。上の欄に入力して追加しましょう。";
+                }
+
+                emptyMessage.style.display = "block";
+            }
+        }
+
+        // 提出完了の演出
+        function showCelebration() {
+            // 以前のタイマーがあれば解除
+            clearTimeout(celebrationTimer);
+
+            celebration.classList.remove("show");
+
+            // 紙吹雪を表示
+            createConfetti();
+
+            // メッセージを表示
+            celebration.classList.add("show");
+
+            // 3秒後にメッセージを消す
+            celebrationTimer = setTimeout(function() {
+                celebration.classList.remove("show");
+            }, 3000);
+        }
+
+        // 紙吹雪を作る
+        function createConfetti() {
+            const colors = [
+                "#ff6b6b",
+                "#ffd93d",
+                "#6bcb77",
+                "#4d96ff",
+                "#c77dff",
+                "#ff8fab"
+            ];
+
+            for (let i = 0; i < 40; i++) {
+                const piece = document.createElement("div");
+
+                piece.className = "confetti";
+
+                piece.style.left = Math.random() * 100 + "vw";
+                piece.style.backgroundColor =
+                    colors[Math.floor(Math.random() * colors.length)];
+
+                piece.style.animationDuration =
+                    (1.5 + Math.random() * 1.5) + "s";
+
+                piece.style.animationDelay =
+                    Math.random() * 0.5 + "s";
+
+                document.body.appendChild(piece);
+
+                // アニメーション終了後に削除
+                setTimeout(function() {
+                    piece.remove();
+                }, 3500);
+            }
+        }
+
+        // カレンダーを表示する
+        function displayCalendar() {
+            calendarDays.innerHTML = "";
+
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            calendarTitle.textContent =
+                year + "年 " + (month + 1) + "月";
+
+            const weekdays = [
+                "日", "月", "火", "水", "木", "金", "土"
+            ];
+
+            weekdays.forEach(day => {
+                const div = document.createElement("div");
+                div.className = "weekday";
+                div.textContent = day;
+                calendarDays.appendChild(div);
+            });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const lastDate = new Date(year, month + 1, 0).getDate();
+
+            // 月初までの空白
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement("div");
+                empty.className = "calendar-day empty";
+                calendarDays.appendChild(empty);
+            }
+
+            const today = new Date();
+            const todayText =
+                today.getFullYear() + "-" +
+                String(today.getMonth() + 1).padStart(2, "0") + "-" +
+                String(today.getDate()).padStart(2, "0");
+
+            // 日付ボタンを作成
+            for (let day = 1; day <= lastDate; day++) {
+                const dateText =
+                    year + "-" +
+                    String(month + 1).padStart(2, "0") + "-" +
+                    String(day).padStart(2, "0");
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "calendar-day";
+                button.textContent = day;
+
+                if (dateText === todayText) {
+                    button.classList.add("today");
+                }
+
+                if (dateText === selectedDate) {
+                    button.classList.add("selected");
+                }
+
+                const hasTodo = todos.some(todo => {
+                    return todo.date === dateText;
+                });
+
+                if (hasTodo) {
+                    button.classList.add("has-todo");
+                }
+
+                button.setAttribute(
+                    "aria-label",
+                    dateText + "のToDoを表示"
+                );
+
+                button.addEventListener("click", function() {
+                    selectedDate = dateText;
+                    displayTodos();
+                    displayCalendar();
+                });
+
+                calendarDays.appendChild(button);
+            }
+        }
+
+        // 前の月
+        document.getElementById("prevMonth").addEventListener(
+            "click",
+            function() {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                displayCalendar();
+            }
+        );
+
+        // 次の月
+        document.getElementById("nextMonth").addEventListener(
+            "click",
+            function() {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                displayCalendar();
+            }
+        );
+
+        // すべてのToDoを表示
+        document.getElementById("showAllButton").addEventListener(
+            "click",
+            function() {
+                selectedDate = null;
+                displayTodos();
+                displayCalendar();
+            }
+        );
+
+        // 数字当てゲーム
+        const guessInput = document.getElementById("guessInput");
+        const guessButton = document.getElementById("guessButton");
+        const restartButton = document.getElementById("restartButton");
+        const gameMessage = document.getElementById("gameMessage");
+        const attemptCount = document.getElementById("attemptCount");
+
+        let answer = 0;
+        let attempts = 0;
+        let gameFinished = false;
+
+        // ゲームを最初から始める
+        function startGame() {
+            answer = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            gameFinished = false;
+
+            guessInput.value = "";
+            gameMessage.textContent =
+                "1から100までの数字を入力してね！";
+
+            attemptCount.textContent = "挑戦回数：0回";
+
+            guessInput.disabled = false;
+            guessButton.disabled = false;
+
+            guessInput.focus();
+        }
+
+        // 数字を予想する
+        function checkGuess() {
+            if (gameFinished) {
+                return;
+            }
+
+            const guess = Number(guessInput.value);
+
+            if (
+                guessInput.value.trim() === "" ||
+                !Number.isInteger(guess) ||
+                guess < 1 ||
+                guess > 100
+            ) {
+                gameMessage.textContent =
+                    "1から100までの整数を入力してね！";
+                return;
+            }
+
+            attempts++;
+
+            attemptCount.textContent =
+                "挑戦回数：" + attempts + "回";
+
+            if (guess === answer) {
+                gameMessage.textContent =
+                    "🎉 正解！ " + attempts + "回で当たりました！";
+
+                gameFinished = true;
+                guessInput.disabled = true;
+                guessButton.disabled = true;
+
+            } else if (guess < answer) {
+                gameMessage.textContent =
+                    "もっと大きい数字だよ！";
+
+            } else {
+                gameMessage.textContent =
+                    "もっと小さい数字だよ！";
+            }
+
+            guessInput.value = "";
+
+            if (!gameFinished) {
+                guessInput.focus();
+            }
+        }
+
+        guessButton.addEventListener("click", checkGuess);
+
+        guessInput.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                checkGuess();
+            }
+        });
+
+        restartButton.addEventListener("click", startGame);
+
+        // ページ最上部に戻る
+        const topButton = document.getElementById("topButton");
+
+        topButton.addEventListener("click", function() {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        });
+
+        // 最初の画面を表示
+        displayTodos();
+        displayCalendar();
+        startGame();
+
+        // 最初はToDo入力欄にカーソルを戻す
+        todoInput.focus();
+    </script>
+
+</body>
+</html>
